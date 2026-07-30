@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم مدیریت عرفان | لوازم یدکی</title>
+    <style>
+        :root{--primary:#e94560;--gold:#f39c12;--green:#4ade80;--blue:#38bdf8;--dark:#0a0a0f;--card:#1e293b;--border:rgba(255,255,255,0.06);--text:#94a3b8}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:Tahoma;background:var(--dark);min-height:100vh;padding:15px;color:white;transition:0.3s}
+        
+        .light body,body.light{background:#f1f5f9;color:#1e293b}
+        body.light .card,body.light .stat,body.light .tabs{background:white;border-color:#e2e8f0}
+        body.light input,body.light select{background:white;color:#1e293b;border-color:#cbd5e1}
+        body.light .header{background:linear-gradient(135deg,var(--primary),#c73652)}
+        
+        .container{max-width:1000px;margin:0 auto}
+        
+        .header{background:linear-gradient(135deg,var(--primary),#c73652);color:white;padding:20px 25px;border-radius:18px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+        .header h1{font-size:1.6rem}
+        .header .actions{display:flex;gap:6px}
+        
+        .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px}
+        .stat{background:var(--card);padding:15px;border-radius:14px;text-align:center;border:1px solid var(--border)}
+        .stat .val{font-size:1.5rem;font-weight:bold}
+        .stat .lbl{font-size:0.7rem;color:var(--text)}
+        .stat.c1 .val{color:var(--primary)}.stat.c2 .val{color:var(--gold)}.stat.c3 .val{color:var(--green)}.stat.c4 .val{color:var(--blue)}
+        
+        .tabs{display:flex;gap:4px;margin-bottom:12px;overflow-x:auto;background:var(--card);border-radius:14px;padding:5px}
+        .tab{flex:1;min-width:60px;background:transparent;color:var(--text);border:none;padding:10px 8px;border-radius:10px;cursor:pointer;font-family:Tahoma;font-size:0.75rem;text-align:center;transition:0.3s;white-space:nowrap}
+        .tab.active{background:var(--primary);color:white}
+        
+        .panel{display:none;animation:fade 0.3s}
+        .panel.show{display:block}
+        @keyframes fade{from{opacity:0}to{opacity:1}}
+        
+        .card{background:var(--card);border-radius:14px;padding:18px;margin-bottom:10px;border:1px solid var(--border)}
+        .card h3{color:var(--gold);margin-bottom:12px;font-size:0.95rem}
+        
+        .form-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+        .form-row input,.form-row select,.form-row textarea{flex:1;min-width:100px;background:rgba(0,0,0,0.3);border:1px solid var(--border);padding:11px 13px;border-radius:10px;color:white;font-family:Tahoma;font-size:0.85rem;transition:0.3s}
+        .form-row input:focus,.form-row select:focus{outline:none;border-color:var(--primary)}
+        select option{background:var(--card);color:white}
+        textarea{resize:vertical;min-height:50px}
+        
+        .btn{padding:10px 18px;border-radius:10px;cursor:pointer;font-family:Tahoma;font-weight:bold;font-size:0.85rem;border:none;transition:0.3s;color:white;background:var(--primary)}
+        .btn:hover{opacity:0.85}
+        .btn.green{background:var(--green);color:#000}
+        .btn.gold{background:var(--gold);color:#000}
+        .btn.blue{background:var(--blue);color:#000}
+        .btn.small{padding:5px 10px;font-size:0.7rem}
+        .btn.white{background:white;color:#000}
+        
+        table{width:100%;border-collapse:collapse;font-size:0.8rem}
+        th{background:rgba(0,0,0,0.2);color:var(--gold);padding:10px 6px;text-align:right;border-bottom:2px solid var(--border);font-size:0.7rem}
+        td{padding:8px 6px;border-bottom:1px solid var(--border)}
+        .low{color:#f87171;font-weight:bold}
+        .code{color:var(--gold);font-family:'Courier New',monospace;cursor:pointer}
+        .code:hover{background:rgba(243,156,18,0.2)}
+        
+        .list-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:0.8rem;flex-wrap:wrap;gap:6px}
+        .amount.plus{color:var(--green)}.amount.minus{color:#f87171}
+        
+        .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#000;padding:8px 18px;border-radius:20px;font-weight:bold;z-index:999;display:none}
+        .toast.show{display:block;animation:toastIn 0.3s}
+        @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-15px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+        
+        .empty{text-align:center;color:#666;padding:20px}
+        .sync-bar{display:flex;gap:6px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+        .sync-bar span{font-size:0.7rem;color:var(--text)}
+        
+        .alert-badge{background:#f87171;color:white;border-radius:50%;padding:2px 7px;font-size:0.65rem;animation:pulse 1s infinite}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+        
+        .theme-btn{position:fixed;bottom:20px;left:20px;z-index:100;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.2rem;border:none}
+        
+        @media print{body{background:white!important;color:black!important}.header,.tabs,.sync-bar,.form-row,.btn,.toast,.theme-btn{display:none!important}.card{border:none;box-shadow:none}.container{max-width:100%}}
+        @media(max-width:600px){.form-row{flex-direction:column}.stats{grid-template-columns:repeat(2,1fr)}}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div><h1>🔧 سیستم مدیریت عرفان</h1><small style="opacity:0.8">☁️ همگام با Google Sheets | <span id="syncStatus">آماده</span></small></div>
+        <div class="actions">
+            <button class="btn white small" onclick="toggleTheme()">🌓</button>
+            <button class="btn blue small" onclick="syncToCloud()">☁️</button>
+            <button class="btn gold small" onclick="loadFromCloud()">📥</button>
+            <button class="btn green small" onclick="exportExcel()">📊</button>
+            <button class="btn small" onclick="window.print()">🖨️</button>
+        </div>
+    </div>
+    
+    <div class="stats" id="statsRow"></div>
+    
+    <div class="sync-bar"><span id="lastSync"></span><span id="lowStockAlert" style="color:#f87171"></span></div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('stock')">📦 انبار</button>
+        <button class="tab" onclick="switchTab('sell')">🛒 فروش</button>
+        <button class="tab" onclick="switchTab('buy')">📥 خرید</button>
+        <button class="tab" onclick="switchTab('debt')">💰 حساب</button>
+        <button class="tab" onclick="switchTab('customers')">👥 مشتری</button>
+        <button class="tab" onclick="switchTab('report')">📊 گزارش</button>
+    </div>
+    
+    <!-- انبار -->
+    <div class="panel show" id="stockPanel">
+        <div class="search-bar"><input type="text" id="stockSearch" placeholder="🔍 جستجو..." oninput="renderStock()"></div>
+        <div class="card">
+            <h3>➕ افزودن قطعه</h3>
+            <div class="form-row"><input type="text" id="partName" placeholder="نام *"><input type="text" id="partBrand" placeholder="برند"><input type="text" id="partCar" placeholder="خودرو"></div>
+            <div class="form-row"><input type="number" id="partQty" placeholder="تعداد" value="1"><input type="number" id="partBuyPrice" placeholder="خرید"><input type="number" id="partSellPrice" placeholder="فروش"><button class="btn" onclick="addPart()">➕</button></div>
+        </div>
+        <div class="card"><h3>📦 موجودی (<span id="stockCount">0</span>)</h3><div style="overflow-x:auto"><table id="stockTable"></table></div></div>
+    </div>
+    
+    <!-- فروش -->
+    <div class="panel" id="sellPanel">
+        <div class="card">
+            <h3>🔍 کد کالا</h3>
+            <div class="form-row"><input type="text" id="sellCode" placeholder="کد رو بزن..." oninput="searchByCode()" style="font-family:'Courier New',monospace;text-align:center;font-size:1.1rem;letter-spacing:2px"></div>
+            <div id="codeResult"></div>
+        </div>
+        <div class="card">
+            <h3>🛒 فروش</h3>
+            <div class="form-row"><select id="sellPart" onchange="fillSellInfo()"><option value="">از لیست...</option></select><input type="number" id="sellQty" value="1"><input type="text" id="sellCustomer" placeholder="مشتری"></div>
+            <p>💰 <b id="sellUnitPrice">-</b> | 📦 <b id="sellStock">-</b></p>
+            <div class="form-row"><textarea id="sellNote" placeholder="یادداشت برای مشتری..." rows="2"></textarea></div>
+            <button class="btn green" onclick="sellItem()">💳 فروش</button>
+        </div>
+        <div class="card"><h3>📋 فروش امروز</h3><div id="todaySales"></div></div>
+    </div>
+    
+    <!-- خرید -->
+    <div class="panel" id="buyPanel">
+        <div class="card"><h3>📥 ثبت خرید</h3><div class="form-row"><input type="text" id="buyName" placeholder="نام *"><input type="number" id="buyQty" value="1"><input type="number" id="buyPrice" placeholder="قیمت"></div><div class="form-row"><input type="text" id="buySeller" placeholder="فروشنده"><button class="btn gold" onclick="addBuy()">📥</button></div></div>
+        <div class="card"><h3>📋 خریدها</h3><div id="buyList"></div></div>
+    </div>
+    
+    <!-- حساب -->
+    <div class="panel" id="debtPanel">
+        <div class="card"><h3>💰 حساب</h3><div class="form-row"><select id="debtType"><option value="debt">طلب</option><option value="credit">بدهی</option></select><input type="text" id="debtPerson" placeholder="نام *"><input type="number" id="debtAmount" placeholder="مبلغ *"></div><div class="form-row"><input type="text" id="debtDesc" placeholder="توضیح"><button class="btn blue" onclick="addDebt()">📝</button></div></div>
+        <div class="card"><h3>📋 حساب‌ها</h3><div id="debtList"></div></div>
+    </div>
+    
+    <!-- مشتریان -->
+    <div class="panel" id="customersPanel">
+        <div class="card"><h3>👥 مشتریان</h3><div id="customersList"></div></div>
+    </div>
+    
+    <!-- گزارش -->
+    <div class="panel" id="reportPanel">
+        <div class="card"><h3>📊 گزارش</h3><div id="reportContent"></div></div>
+    </div>
+</div>
+
+<button class="theme-btn" onclick="toggleTheme()">🌓</button>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+var API_URL = 'https://script.google.com/macros/s/AKfycbzoQDiFUO9rSIaigsOHEY4KBrrWhMGuToYZxtrbrKcKFJClUgUiWuT5eczOczoWMLtU/exec';
+var stock = JSON.parse(localStorage.getItem('erfan_stock') || '[]');
+var sales = JSON.parse(localStorage.getItem('erfan_sales') || '[]');
+var buys = JSON.parse(localStorage.getItem('erfan_buys') || '[]');
+var debts = JSON.parse(localStorage.getItem('erfan_debts') || '[]');
+var customerNotes = JSON.parse(localStorage.getItem('erfan_notes') || '{}');
+var isDark = true;
+
+function showToast(m) { var t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2500); }
+function generateCode(id) { return 'ERF-' + id.toString(36).toUpperCase().padStart(4, '0'); }
+function saveAll() { ['erfan_stock','erfan_sales','erfan_buys','erfan_debts','erfan_notes'].forEach(function(k,i) { localStorage.setItem(k, JSON.stringify([stock,sales,buys,debts,customerNotes][i])); }); }
+function switchTab(t) { document.querySelectorAll('.tab').forEach(function(b) { b.classList.remove('active'); }); document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('show'); }); document.querySelector('[onclick="switchTab(\'' + t + '\')"]').classList.add('active'); document.getElementById(t + 'Panel').classList.add('show'); refreshTab(t); }
+function refreshTab(t) { if (t === 'stock') renderStock(); if (t === 'sell') { fillSellSelect(); renderSales(); } if (t === 'buy') renderBuys(); if (t === 'debt') renderDebts(); if (t === 'customers') renderCustomers(); if (t === 'report') showReport(); }
+
+// ==================== تم ====================
+function toggleTheme() { isDark = !isDark; document.body.classList.toggle('light', !isDark); }
+document.body.classList.remove('light');
+
+// ==================== ابر ====================
+async function syncToCloud() { try { await fetch(API_URL, { method: 'POST', body: JSON.stringify({ stock: JSON.stringify(stock), sales: JSON.stringify(sales), buys: JSON.stringify(buys), debts: JSON.stringify(debts) }) }); showToast('☁️ ذخیره شد'); document.getElementById('lastSync').textContent = '🕐 ' + new Date().toLocaleTimeString('fa-IR'); } catch (e) { showToast('❌ خطا'); } }
+async function loadFromCloud() { if (!confirm('بارگیری از ابر؟')) return; try { var res = await fetch(API_URL); var d = await res.json(); stock = JSON.parse(d.stock || '[]'); sales = JSON.parse(d.sales || '[]'); buys = JSON.parse(d.buys || '[]'); debts = JSON.parse(d.debts || '[]'); saveAll(); renderStock(); fillSellSelect(); renderSales(); renderBuys(); renderDebts(); updateStats(); showToast('📥 بارگیری شد'); } catch (e) { showToast('❌ خطا'); } }
+
+// ==================== هشدار موجودی ====================
+function checkLowStock() { var low = stock.filter(function(p) { return p.qty < 3; }); document.getElementById('lowStockAlert').textContent = low.length ? '⚠️ ' + low.length + ' قطعه کم موجودی!' : ''; }
+function autoSync() { setTimeout(async function() { try { await fetch(API_URL, { method: 'POST', body: JSON.stringify({ stock: JSON.stringify(stock), sales: JSON.stringify(sales), buys: JSON.stringify(buys), debts: JSON.stringify(debts) }) }); document.getElementById('lastSync').textContent = '🕐 ' + new Date().toLocaleTimeString('fa-IR'); } catch (e) {} }, 3000); }
+
+// ==================== انبار ====================
+function addPart() { var n = document.getElementById('partName').value.trim(), b = document.getElementById('partBrand').value.trim(), c = document.getElementById('partCar').value.trim(), q = parseInt(document.getElementById('partQty').value) || 1, bp = parseInt(document.getElementById('partBuyPrice').value) || 0, sp = parseInt(document.getElementById('partSellPrice').value) || 0; if (!n) { showToast('نام الزامیست'); return; } stock.push({ id: Date.now(), name: n, brand: b, car: c, qty: q, buyPrice: bp, sellPrice: sp }); saveAll(); renderStock(); updateStats(); checkLowStock(); autoSync(); showToast('✅'); ['partName', 'partBrand', 'partCar', 'partBuyPrice', 'partSellPrice'].forEach(function(i) { document.getElementById(i).value = ''; }); document.getElementById('partQty').value = 1; }
+function deletePart(id) { if (!confirm('حذف؟')) return; stock = stock.filter(function(p) { return p.id !== id; }); saveAll(); renderStock(); updateStats(); checkLowStock(); autoSync(); }
+function copyCode(id) { navigator.clipboard.writeText(generateCode(id)).then(function() { showToast('📋 کپی شد'); }); }
+function renderStock() { var q = document.getElementById('stockSearch') ? document.getElementById('stockSearch').value.trim().toLowerCase() : ''; var list = q ? stock.filter(function(p) { return p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || generateCode(p.id).toLowerCase().includes(q); }) : stock; document.getElementById('stockCount').textContent = list.length; var r = '<tr><th>کد</th><th>قطعه</th><th>برند</th><th>خودرو</th><th>تعداد</th><th>فروش</th><th>عملیات</th></tr>'; if (!list.length) r += '<tr><td colspan="7" class="empty">خالی</td></tr>'; else list.forEach(function(p) { r += '<tr><td><span class="code" onclick="copyCode(' + p.id + ')">' + generateCode(p.id) + '</span></td><td>' + p.name + '</td><td>' + p.brand + '</td><td>' + p.car + '</td><td class="' + (p.qty < 3 ? 'low' : '') + '">' + p.qty + '</td><td>' + p.sellPrice.toLocaleString('fa-IR') + '</td><td><button class="btn small" style="background:#f87171" onclick="deletePart(' + p.id + ')">🗑️</button></td></tr>'; }); document.getElementById('stockTable').innerHTML = r; }
+
+// ==================== فروش ====================
+function searchByCode() { var code = document.getElementById('sellCode').value.trim().toUpperCase(), c = document.getElementById('codeResult'); if (!code) { c.innerHTML = ''; return; } var found = stock.filter(function(p) { return generateCode(p.id).includes(code); }); c.innerHTML = found.length ? found.map(function(p) { return '<div class="result" style="cursor:pointer;border:2px solid var(--green);padding:10px;border-radius:10px;margin-top:5px" onclick="selectByCode(' + p.id + ')"><b>' + generateCode(p.id) + '</b> - ' + p.name + ' - 📦 ' + p.qty + ' عدد - 💰 ' + p.sellPrice.toLocaleString('fa-IR') + ' تومان</div>'; }).join('') : '<div style="color:#f87171;margin-top:5px">❌ پیدا نشد</div>'; }
+function selectByCode(id) { document.getElementById('sellPart').value = id; document.getElementById('sellCode').value = generateCode(id); document.getElementById('codeResult').innerHTML = '<div style="border:2px solid var(--green);padding:10px;border-radius:10px;margin-top:5px">✅ انتخاب شد</div>'; fillSellInfo(); }
+function fillSellSelect() { document.getElementById('sellPart').innerHTML = '<option value="">از لیست...</option>' + stock.filter(function(p) { return p.qty > 0; }).map(function(p) { return '<option value="' + p.id + '">' + generateCode(p.id) + ' - ' + p.name + '</option>'; }).join(''); }
+function fillSellInfo() { var p = stock.find(function(x) { return x.id === parseInt(document.getElementById('sellPart').value); }); if (p) { document.getElementById('sellUnitPrice').textContent = p.sellPrice.toLocaleString('fa-IR') + ' تومان'; document.getElementById('sellStock').textContent = p.qty + ' عدد'; } }
+function sellItem() {
+    var id = parseInt(document.getElementById('sellPart').value), qty = parseInt(document.getElementById('sellQty').value) || 1, customer = document.getElementById('sellCustomer').value.trim() || 'ناشناس', note = document.getElementById('sellNote').value.trim(), p = stock.find(function(x) { return x.id === id; });
+    if (!p) { showToast('قطعه انتخاب کن'); return; } if (qty > p.qty) { showToast('موجودی کافی نیست'); return; }
+    p.qty -= qty; var total = p.sellPrice * qty, code = generateCode(p.id);
+    sales.unshift({ id: Date.now(), partName: p.name, code: code, customer: customer, qty: qty, price: p.sellPrice, total: total, note: note, date: new Date().toISOString() });
+    if (customer !== 'ناشناس' && note) customerNotes[customer] = note;
+    saveAll(); renderStock(); fillSellSelect(); renderSales(); updateStats(); checkLowStock(); autoSync();
+    document.getElementById('sellQty').value = 1; document.getElementById('sellCustomer').value = ''; document.getElementById('sellNote').value = ''; document.getElementById('sellCode').value = ''; document.getElementById('codeResult').innerHTML = '';
+    showToast('✅ ' + total.toLocaleString('fa-IR') + ' تومان');
+    printInvoice(code, customer, p.name, qty, p.sellPrice, total);
+}
+function printInvoice(code, customer, name, qty, price, total) {
+    var win = window.open('', '_blank', 'width=400,height=500');
+    win.document.write('<html dir="rtl"><head><style>body{font-family:Tahoma;padding:20px;text-align:center}h2{color:#e94560}table{width:100%;border-collapse:collapse;margin:15px 0}td{padding:8px;border-bottom:1px solid #ddd}.total{font-size:1.2rem;font-weight:bold;color:#e94560}</style></head><body><h2>🧾 فاکتور فروش</h2><p>کد: ' + code + '</p><p>مشتری: ' + customer + '</p><table><tr><td>قطعه</td><td>' + name + '</td></tr><tr><td>تعداد</td><td>' + qty + '</td></tr><tr><td>قیمت واحد</td><td>' + price.toLocaleString('fa-IR') + '</td></tr></table><p class="total">💰 ' + total.toLocaleString('fa-IR') + ' تومان</p><p style="color:#888">' + new Date().toLocaleDateString('fa-IR') + '</p><p>سیستم مدیریت عرفان</p></body></html>');
+    win.document.close(); win.print();
+}
+function renderSales() { var today = new Date().toDateString(), list = sales.filter(function(s) { return new Date(s.date).toDateString() === today; }); document.getElementById('todaySales').innerHTML = list.length ? list.map(function(s) { return '<div class="list-item"><span><span style="color:var(--gold);font-size:0.7rem">' + s.code + '</span> - ' + s.partName + ' ×' + s.qty + ' - ' + s.customer + (s.note ? ' 📝' : '') + '</span><span class="amount plus">+' + s.total.toLocaleString('fa-IR') + ' تومان</span></div>'; }).join('') : '<div class="empty">فروشی نداشتی</div>'; }
+
+// ==================== خرید ====================
+function addBuy() { var n = document.getElementById('buyName').value.trim(), q = parseInt(document.getElementById('buyQty').value) || 1, p = parseInt(document.getElementById('buyPrice').value) || 0, s = document.getElementById('buySeller').value.trim(); if (!n || !p) { showToast('نام و قیمت الزامیست'); return; } buys.unshift({ id: Date.now(), name: n, qty: q, price: p, seller: s, date: new Date().toISOString() }); saveAll(); renderBuys(); updateStats(); autoSync(); ['buyName', 'buyPrice', 'buySeller'].forEach(function(i) { document.getElementById(i).value = ''; }); document.getElementById('buyQty').value = 1; showToast('✅'); }
+function renderBuys() { document.getElementById('buyList').innerHTML = buys.length ? buys.map(function(b) { return '<div class="list-item"><span>' + b.name + ' ×' + b.qty + ' - ' + b.seller + '</span><span class="amount minus">-' + b.price.toLocaleString('fa-IR') + ' تومان</span></div>'; }).join('') : '<div class="empty">خریدی ثبت نشده</div>'; }
+
+// ==================== حساب ====================
+function addDebt() { var t = document.getElementById('debtType').value, p = document.getElementById('debtPerson').value.trim(), a = parseInt(document.getElementById('debtAmount').value) || 0, d = document.getElementById('debtDesc').value.trim(); if (!p || !a) { showToast('نام و مبلغ الزامیست'); return; } debts.unshift({ id: Date.now(), type: t, person: p, amount: a, desc: d, paid: false, date: new Date().toISOString() }); saveAll(); renderDebts(); updateStats(); autoSync(); ['debtPerson', 'debtAmount', 'debtDesc'].forEach(function(i) { document.getElementById(i).value = ''; }); showToast('✅'); }
+function togglePaid(id) { var d = debts.find(function(x) { return x.id === id; }); if (d) d.paid = !d.paid; saveAll(); renderDebts(); updateStats(); autoSync(); }
+function renderDebts() { document.getElementById('debtList').innerHTML = debts.length ? debts.map(function(d) { return '<div class="list-item" style="' + (d.paid ? 'opacity:0.5' : '') + '"><span>' + d.person + ' - ' + d.desc + '</span><span class="amount ' + (d.type === 'debt' ? 'plus' : 'minus') + '">' + d.amount.toLocaleString('fa-IR') + ' تومان ' + (d.paid ? '✅' : '') + '</span><button class="btn small ' + (d.paid ? 'gold' : 'green') + '" onclick="togglePaid(' + d.id + ')">' + (d.paid ? 'باز' : 'پرداخت') + '</button></div>'; }).join('') : '<div class="empty">حسابی نیست</div>'; }
+
+// ==================== مشتریان ====================
+function renderCustomers() { var cus = {}; sales.forEach(function(s) { if (!cus[s.customer]) cus[s.customer] = 0; cus[s.customer] += s.total; }); var list = Object.keys(cus).map(function(k) { return { name: k, total: cus[k], note: customerNotes[k] || '' }; }).sort(function(a, b) { return b.total - a.total; }); document.getElementById('customersList').innerHTML = list.length ? list.map(function(x, i) { return '<div class="list-item"><span>' + (i + 1) + '. ' + x.name + (x.note ? ' 📝' : '') + '</span><span class="amount plus">' + x.total.toLocaleString('fa-IR') + ' تومان</span></div>'; }).join('') : '<div class="empty">مشتری نداشتی</div>'; }
+
+// ==================== گزارش ====================
+function showReport() { var sv = stock.reduce(function(s, p) { return s + (p.buyPrice * p.qty); }, 0), ts = sales.reduce(function(s, x) { return s + x.total; }, 0), tb = buys.reduce(function(s, x) { return s + x.price; }, 0), td = debts.filter(function(d) { return d.type === 'debt' && !d.paid; }).reduce(function(s, d) { return s + d.amount; }, 0), tc = debts.filter(function(d) { return d.type === 'credit' && !d.paid; }).reduce(function(s, d) { return s + d.amount; }, 0); document.getElementById('reportContent').innerHTML = '<p>📦 ارزش انبار: <b style="color:var(--primary)">' + sv.toLocaleString('fa-IR') + '</b></p><p>💰 کل فروش: <b style="color:var(--green)">' + ts.toLocaleString('fa-IR') + '</b></p><p>📥 کل خرید: <b style="color:#f87171">' + tb.toLocaleString('fa-IR') + '</b></p><p>📈 سود: <b style="color:' + (ts - tb >= 0 ? 'var(--green)' : '#f87171') + '">' + (ts - tb).toLocaleString('fa-IR') + '</b></p><p>💳 طلب: ' + td.toLocaleString('fa-IR') + ' | بدهی: ' + tc.toLocaleString('fa-IR') + '</p>'; }
+
+// ==================== خروجی Excel ====================
+function exportExcel() { var wb = XLSX.utils.book_new(); var ws = XLSX.utils.json_to_sheet(stock.map(function(p) { return { کد: generateCode(p.id), نام: p.name, برند: p.brand, خودرو: p.car, تعداد: p.qty, 'قیمت فروش': p.sellPrice }; })); XLSX.utils.book_append_sheet(wb, ws, 'انبار'); XLSX.writeFile(wb, 'erfan_stock.xlsx'); showToast('📊 خروجی Excel آماده شد'); }
+
+// ==================== آمار ====================
+function updateStats() { var qty = stock.reduce(function(s, p) { return s + p.qty; }, 0); document.getElementById('statsRow').innerHTML = '<div class="stat c1"><div class="val">' + qty + '</div><div class="lbl">📦 موجودی</div></div><div class="stat c2"><div class="val">' + sales.filter(function(s) { return new Date(s.date).toDateString() === new Date().toDateString(); }).length + '</div><div class="lbl">🛒 فروش امروز</div></div><div class="stat c3"><div class="val">' + debts.filter(function(d) { return d.type === 'debt' && !d.paid; }).length + '</div><div class="lbl">💳 طلب</div></div><div class="stat c4"><div class="val">' + debts.filter(function(d) { return d.type === 'credit' && !d.paid; }).length + '</div><div class="lbl">📤 بدهی</div></div>'; checkLowStock(); }
+
+renderStock(); fillSellSelect(); renderSales(); renderBuys(); renderDebts(); updateStats();
+</script>
+</body>
+</html>
